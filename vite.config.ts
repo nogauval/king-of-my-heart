@@ -3,33 +3,33 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: './',
+  base: '/king-of-my-heart/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       manifestFilename: 'manifest.json',
-      includeAssets: ['logo.png', 'king.mp4'],
+      includeAssets: ['logo.png', 'king_splash.webp'],
       manifest: {
         name: 'King of My Heart — Card Games',
         short_name: 'King of My Heart',
         description:
           'ספר החוקים האישי, בוחר המשחקים ומעקב הסטטיסטיקות של נגה ורוי',
-        start_url: './',
-        scope: './',
+        start_url: '/king-of-my-heart/',
+        scope: '/king-of-my-heart/',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#09111F',
         theme_color: '#09111F',
         icons: [
           {
-            src: './logo.png',
+            src: 'logo.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any maskable',
           },
           {
-            src: './logo.png',
+            src: 'logo.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable',

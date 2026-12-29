@@ -7,6 +7,7 @@ interface SplashScreenProps {
 }
 
 const ANIMATION_DURATION_MS = 4200;
+const SPLASH_SRC = `${import.meta.env.BASE_URL}king_splash.webp`;
 
 export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [fading, setFading] = useState(false);
@@ -38,7 +39,15 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
       handleImageReady();
     }
 
+    // Safety guard so the splash can never get stuck on black if an image request stalls
+    const safety = window.setTimeout(() => {
+      if (!dismissedRef.current && !timerRef.current) {
+        dismiss();
+      }
+    }, 6500);
+
     return () => {
+      window.clearTimeout(safety);
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,7 +64,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
       <img
         ref={imgRef}
         className="splash-video"
-        src="./king_splash.webp"
+        src={SPLASH_SRC}
         alt=""
         style={{ opacity: loaded ? 1 : 0 }}
         onLoad={handleImageReady}
