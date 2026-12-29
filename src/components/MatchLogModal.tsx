@@ -24,13 +24,7 @@ export function MatchLogModal({
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(today);
 
-  // Pre-populate Roy & Noga if available so 2-player logging is 1 tap away
-  const defaultSelected = useMemo(() => {
-    const defaults = ['רוי', 'נגה'].filter((p) => knownPlayers.includes(p));
-    return defaults.length > 0 ? defaults : knownPlayers.slice(0, 2);
-  }, [knownPlayers]);
-
-  const [participants, setParticipants] = useState<string[]>(defaultSelected);
+  const [participants, setParticipants] = useState<string[]>([]);
   const [playerInput, setPlayerInput] = useState('');
   const [selectedWinners, setSelectedWinners] = useState<string[]>([]);
   const [selectedLoser, setSelectedLoser] = useState<string>('');
@@ -39,7 +33,8 @@ export function MatchLogModal({
 
   const suggestions = useMemo(() => {
     const q = playerInput.trim().toLowerCase();
-    return knownPlayers.filter(
+    const prioritized = Array.from(new Set(['רוי', 'נגה', ...knownPlayers]));
+    return prioritized.filter(
       (p) => !participants.includes(p) && (!q || p.toLowerCase().includes(q))
     );
   }, [knownPlayers, participants, playerInput]);
@@ -151,14 +146,16 @@ export function MatchLogModal({
               />
               {t.dateLabel}
             </label>
-            <input
-              id="input-match-date"
-              type="date"
-              className="text-input"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
+            <div className="date-input-wrap">
+              <input
+                id="input-match-date"
+                type="date"
+                className="text-input date-input"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+              />
+            </div>
           </div>
 
           {/* Participants with Smart Autocomplete */}

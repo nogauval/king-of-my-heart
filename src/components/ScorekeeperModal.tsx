@@ -35,13 +35,8 @@ export function ScorekeeperModal({
   const gameName = getLocalizedField(game.nameHe, game.nameEn, lang);
   const mode = game.scorekeeperType ?? 'yaniv';
 
-  const defaultSelected = useMemo(() => {
-    const defaults = ['רוי', 'נגה'].filter((p) => knownPlayers.includes(p));
-    return defaults.length > 0 ? defaults : knownPlayers.slice(0, 2);
-  }, [knownPlayers]);
-
   const [started, setStarted] = useState(false);
-  const [participants, setParticipants] = useState<string[]>(defaultSelected);
+  const [participants, setParticipants] = useState<string[]>([]);
   const [playerInput, setPlayerInput] = useState('');
   const [error, setError] = useState('');
 
@@ -58,7 +53,8 @@ export function ScorekeeperModal({
 
   const suggestions = useMemo(() => {
     const q = playerInput.trim().toLowerCase();
-    return knownPlayers.filter(
+    const prioritized = Array.from(new Set(['רוי', 'נגה', ...knownPlayers]));
+    return prioritized.filter(
       (p) => !participants.includes(p) && (!q || p.toLowerCase().includes(q))
     );
   }, [knownPlayers, participants, playerInput]);
