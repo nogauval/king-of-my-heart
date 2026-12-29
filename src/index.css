@@ -2663,3 +2663,57 @@ html[dir='ltr'] .toggle-switch.on .toggle-knob {
   justify-content: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
+
+/* ==========================================================================
+   iPhone Safe-Area Breathing Room, Overscroll Lock & Centered Date Input
+   ========================================================================== */
+
+:root {
+  --safe-top-extra: max(calc(env(safe-area-inset-top, 0px) + 12px), 14px);
+}
+
+html,
+body,
+#root,
+.app-main {
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+
+.app-header {
+  height: calc(var(--header-height) + var(--safe-top-extra));
+  padding-top: var(--safe-top-extra);
+}
+
+.app-main {
+  padding-top: calc(var(--header-height) + var(--safe-top-extra) + 14px);
+}
+
+.fullscreen-cheatsheet {
+  padding-top: var(--safe-top-extra);
+}
+
+.date-input-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.date-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.date-input::-webkit-date-and-time-value {
+  text-align: center;
+  margin: 0 auto;
+}
