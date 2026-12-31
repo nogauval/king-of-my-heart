@@ -31,7 +31,8 @@ import type {
 } from './types';
 
 const STORAGE_KEYS = {
-  games: 'komh_games_v4',
+  games: 'komh_games_v5',
+  gamesLegacyV4: 'komh_games_v4',
   gamesLegacyV3: 'komh_games_v3',
   gamesLegacyV2: 'komh_games_v2',
   gamesLegacyV1: 'komh_games_v1',
@@ -56,11 +57,12 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 function loadInitialGames(): Game[] {
-  const v4 = readStorage<Game[] | null>(STORAGE_KEYS.games, null);
-  if (v4) return v4;
+  const v5 = readStorage<Game[] | null>(STORAGE_KEYS.games, null);
+  if (v5) return v5;
 
   // Migrate any custom games from previous versions while refreshing starter rules
   const legacy =
+    readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV4, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV3, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV2, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV1, null);
