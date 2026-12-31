@@ -182,9 +182,9 @@ export const STARTER_GAMES: Game[] = [
     setupEn:
       'Deal 4 cards to each player and place the remaining deck next to the starting player. Keep cards hidden.',
     gameplayHe:
-      '• **העברה מהירה:** השחקן המתחיל שולף מהקופה, מחליף עם קלף שלו או מעביר הלאה **עם הפנים מטה** וממשיך לשלוף. כולם מעבירים קלפים במקביל ובקצב מהיר.\n• **השגת רביעייה:** הראשון שמשיג רביעייה מאותו סימן (או 2–3 קלפים עם ג׳וקר/שני ג׳וקרים) **מוציא לשון בשקט** וממשיך להעביר קלפים כרגיל.\n• **תגובת שרשרת:** כל שחקן שקולט שמישהו הוציא לשון, **מוציא לשון מיד גם הוא**.\n• **הפסד:** **האחרון שהוציא לשון מפסיד**.',
+      '• **העברה מהירה:** השחקן המתחיל שולף מהקופה, מחליף עם קלף שלו או מעביר הלאה **עם הפנים מטה** וממשיך לשלוף. כולם מעבירים קלפים במקביל ובקצב מהיר.\n• **השגת רביעייה:** הראשון שמשיג רביעייה מאותו סימן (או 2–3 קלפים עם ג׳וקר/שני ג׳וקרים) **מוציא לשון בשקט** וממשיך להעביר קלפים כרגיל.\n• **תגובת שרשרת:** כל שחקן שקולט שמישהו הוציא לשון, **מוציא לשון מיד גם הוא**.\n• **הפסד:** **האחרון שהוציא לשון מפסיד**.\n• **סיום סבב:** השחקן האחרון ששם לב מפסיד את הסבב ומקבל אות מהמילה "לשון" (לפי הסדר: ל\', ש\', ו\', ן\').\n• **סיום משחק:** מי שצובר את כל האותיות מפסיד.',
     gameplayEn:
-      "The starting player draws from the deck and quickly swaps a card or passes one face-down to the left. Everyone continuously passes cards around.\n\nThe first player to get four of a kind (Jokers act as wilds) discreetly sticks out their tongue while continuing to pass cards.\n\nEveryone else must watch closely - as soon as you notice someone's tongue out, stick yours out too!\n\nThe last player to stick out their tongue loses.",
+      "The starting player draws from the deck and quickly swaps a card or passes one face-down to the left. Everyone continuously passes cards around.\n\nThe first player to get four of a kind (Jokers act as wilds) discreetly sticks out their tongue while continuing to pass cards.\n\nEveryone else must watch closely - as soon as you notice someone's tongue out, stick yours out too!\n\nThe last player to stick out their tongue loses.\n\n• **End of round:** The last player to notice loses the round and gets a letter from the word \"לשון\" / \"TONGUE\" (in order: ל, ש, ו, ן).\n• **End of game:** The first player to collect all the letters loses.",
   },
   {
     id: 'durak',
