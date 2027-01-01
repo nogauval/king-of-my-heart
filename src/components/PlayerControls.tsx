@@ -1,6 +1,6 @@
 import { Dices, Users } from 'lucide-react';
 import { UI_STRINGS } from '../i18n';
-import type { FilterTag, Language } from '../types';
+import type { FilterTag, GameCategory, Language } from '../types';
 
 interface PlayerControlsProps {
   lang: Language;
@@ -8,6 +8,8 @@ interface PlayerControlsProps {
   onPlayerCountChange: (value: number) => void;
   activeFilters: FilterTag[];
   onToggleFilter: (tag: FilterTag) => void;
+  categoryFilter: GameCategory | '';
+  onCategoryFilterChange: (category: GameCategory | '') => void;
   filteredCount: number;
   isRolling: boolean;
   onSurpriseMe: () => void;
@@ -28,6 +30,8 @@ export function PlayerControls({
   onPlayerCountChange,
   activeFilters,
   onToggleFilter,
+  categoryFilter,
+  onCategoryFilterChange,
   filteredCount,
   isRolling,
   onSurpriseMe,
@@ -41,12 +45,8 @@ export function PlayerControls({
     return `${playerCount} ${t.playersUnit}`;
   };
 
-  const filterChips: { tag: FilterTag; emoji: string; label: string }[] = [
-    { tag: 'favorites', emoji: '❤️', label: t.filterFavorites },
-    { tag: 'short', emoji: '⏱️', label: t.filterShort },
-    { tag: 'speed', emoji: '⚡', label: t.filterSpeed },
-    { tag: 'strategy', emoji: '🧠', label: t.filterStrategy },
-  ];
+  const favActive = activeFilters.includes('favorites');
+  const shortActive = activeFilters.includes('short');
 
   return (
     <section
@@ -89,29 +89,50 @@ export function PlayerControls({
         </div>
       </div>
 
-      {/* Thin, sleek single-row Quick Filter Bar right below the slider */}
+      {/* Sleek single-line filter row: Favorites | Short | Category Dropdown */}
       <div
         id="quick-filter-bar"
-        className="filter-bar"
+        className="filter-bar with-dropdown"
         role="group"
         aria-label="Quick filters"
       >
-        {filterChips.map((chip) => {
-          const active = activeFilters.includes(chip.tag);
-          return (
-            <button
-              key={chip.tag}
-              id={`btn-filter-${chip.tag}`}
-              type="button"
-              className={`filter-pill ${active ? 'active' : ''}`}
-              aria-pressed={active}
-              onClick={() => onToggleFilter(chip.tag)}
-            >
-              <span aria-hidden="true">{chip.emoji}</span>
-              <span>{chip.label}</span>
-            </button>
-          );
-        })}
+        <button
+          id="btn-filter-favorites"
+          type="button"
+          className={`filter-pill ${favActive ? 'active' : ''}`}
+          aria-pressed={favActive}
+          onClick={() => onToggleFilter('favorites')}
+        >
+          <span aria-hidden="true">❤️</span>
+          <span>{t.filterFavorites}</span>
+        </button>
+
+        <button
+          id="btn-filter-short"
+          type="button"
+          className={`filter-pill ${shortActive ? 'active' : ''}`}
+          aria-pressed={shortActive}
+          onClick={() => onToggleFilter('short')}
+        >
+          <span aria-hidden="true">⏱️</span>
+          <span>{t.filterShort}</span>
+        </button>
+
+        <select
+          id="select-filter-category"
+          className={`filter-category-select ${categoryFilter ? 'active' : ''}`}
+          value={categoryFilter}
+          onChange={(e) =>
+            onCategoryFilterChange(e.target.value as GameCategory | '')
+          }
+          aria-label={t.categoryLabel}
+        >
+          <option value="">{t.filterCategoryAll}</option>
+          <option value="strategy">🧠 {t.categoryStrategy}</option>
+          <option value="speed">⚡ {t.categorySpeed}</option>
+          <option value="luck">🎲 {t.categoryLuck}</option>
+          <option value="memory">🧩 {t.categoryMemory}</option>
+        </select>
       </div>
 
       <div className="controls-bottom-row">

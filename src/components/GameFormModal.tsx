@@ -563,7 +563,6 @@ export function GameFormModal({
                   <option value="strategy">🧠 {t.categoryStrategy}</option>
                   <option value="speed">⚡ {t.categorySpeed}</option>
                   <option value="luck">🎲 {t.categoryLuck}</option>
-                  <option value="party">🎉 {t.categoryParty}</option>
                   <option value="memory">🧩 {t.categoryMemory}</option>
                 </select>
               </div>

@@ -43,8 +43,6 @@ export function GameCard({
       ? { icon: '🧠', title: t.categoryStrategy }
       : game.category === 'luck'
       ? { icon: '🎲', title: t.categoryLuck }
-      : game.category === 'party'
-      ? { icon: '🎉', title: t.categoryParty }
       : game.category === 'memory'
       ? { icon: '🧩', title: t.categoryMemory }
       : null;
