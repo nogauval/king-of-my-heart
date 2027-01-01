@@ -58,7 +58,7 @@ export const STARTER_GAMES: Game[] = [
   {
     id: 'slap',
     nogaRecommended: true,
-    category: 'speed',
+    category: 'memory',
     isShort: false,
     powerCards: [
       { rank: '7', suit: 'black', descHe: 'סופרים הפוך', descEn: 'Count backwards' },
@@ -123,7 +123,7 @@ export const STARTER_GAMES: Game[] = [
   {
     id: 'cabo',
     nogaRecommended: true,
-    category: 'strategy',
+    category: 'memory',
     isShort: true,
     powerCards: [
       { rank: '7–8', suit: 'black', descHe: 'הצץ לעצמך', descEn: 'Peek own' },
@@ -250,12 +250,12 @@ export const STARTER_GAMES: Game[] = [
     id: 'yaniv',
     nogaRecommended: false,
     category: 'strategy',
-    isShort: true,
+    isShort: false,
     scorekeeperType: 'yaniv',
     minPlayers: 2,
     maxPlayers: 8,
-    durationHe: '~5 דקות',
-    durationEn: '~5 mins',
+    durationHe: '~15 דקות',
+    durationEn: '~15 mins',
     winMode: 'single_winner',
     nameHe: 'יניב',
     nameEn: 'Yaniv',
@@ -277,6 +277,67 @@ export const STARTER_GAMES: Game[] = [
       '• **בתורך (לפי הסדר):**\n  1. **זריקה:** קלף בודד, זוג/שלישייה מאותו ערך, או סדרה עולה מאותו צבע (3+ קלפים).\n  2. **לקיחה:** קלף אחד מהקופה או מהערימה (אם נזרקו כמה קלפים, מותר לקחת רק קצה של סדרה או קלף אחד מזוג).\n  3. **הדבקה (בונוס):** אם משכת מהקופה קלף שתואם למה שהורדת הרגע, אפשר להדביק אותו לפני שהבא בתור שיחק.\n• **הכרזת ״יניב״:** כשסכום הקלפים ביד הוא **7 ומטה**, מכריזים **״יניב״** בתחילת התור וחושפים קלפים:\n  - **הכי נמוך באמת:** מקבל **0 נקודות**, ושאר השחקנים סופרים את היד שלהם (נסיך/מלכה/מלך = **10**).\n  - **״אסף״:** אם למישהו יש סכום נמוך יותר או שווה - הוא מכריז **״אסף״**, מנצח את הסבב, והמכריז סופג את סכום היד + **30 נקודות עונש**.\n• **ניצחון:** האחרון שמגיע ל-**100 נקודות** מנצח את המשחק.',
     gameplayEn:
       "On each turn, do the following in order:\n1. Discard: Play a single card, a pair/set of the same rank, or a same-suit run of 3+ cards.\n2. Draw: Take one card from the deck or the discard pile (if multiple cards were discarded, you may only take one end of a run or one from a set).\n3. Bonus Stick: If you draw a card matching what you just discarded, you may immediately stick it onto the pile before the next player goes.\n\nWhen your hand totals 7 or less, you may call 'Yaniv!' on your turn and everyone reveals their cards.\n\nIf you strictly have the lowest sum, you score 0 points and everyone else adds their hand value (face cards = 10). If someone ties or beats your total, they call 'Assaf!' - they win the round and you take your hand value + a 30-point penalty.\n\nThe last player to hit 100 points wins the game.",
+  },
+  {
+    id: 'speedy',
+    nogaRecommended: false,
+    category: 'speed',
+    isShort: true,
+    minPlayers: 2,
+    maxPlayers: 2,
+    durationHe: "~5–10 דק'",
+    durationEn: '~5–10 mins',
+    winMode: 'single_winner',
+    nameHe: 'ספידי',
+    nameEn: 'Speedy (Speed)',
+    shortSummaryHe:
+      'דו-קרב מהירות בלי תורות: שניהם משחקים במקביל ומנסים להיפטר מכל הקלפים לפני היריב.',
+    shortSummaryEn:
+      'A no-turns 2-player reflex duel: play simultaneously and empty your hand and personal stack first!',
+    playersNoteHe: '2 שחקנים',
+    playersNoteEn: '2 players',
+    objectiveHe: 'להיפטר מכל הקלפים שביד ובקופה האישית לפני היריב.',
+    objectiveEn:
+      'Be the first player to get rid of all cards in your hand and personal draw pile.',
+    setupHe:
+      'חפיסה שלמה ללא ג׳וקרים. מחלקים 20 קלפים לכל שחקן (15 לקופה אישית סגורה + 5 קלפים ליד). במרכז השולחן מניחים 2 קלפים פתוחים זה לצד זה, ולצידם 2 ערימות צדדיות של 5 קלפים סגורים כל אחת.',
+    setupEn:
+      'Use a standard 52-card deck (no Jokers). Deal 20 cards to each player (15 face-down as a personal draw pile + 5 in hand). Place 2 cards face-up side by side in the center, flanked by 2 side piles of 5 face-down cards each.',
+    gameplayHe:
+      '• **אין תורות - משחקים במקביל!** בכל רגע מותר להניח קלף מהיד על אחד משני הקלפים במרכז אם הוא **גבוה או נמוך ב-1** מהקלף שעליו (כולל **A על K** או **K על A**).\n• **השלמת יד:** לאחר כל הנחה משלימים מיד ל-**5 קלפים** ביד מהקופה האישית.\n• **נתקעתם?** אם שני השחקנים נתקעים, הופכים במקביל קלף חדש משתי הערימות הצדדיות אל המרכז וממשיכים.\n• **ניצחון:** הראשון שנפטר מכל הקלפים שביד ובקופה האישית מנצח.',
+    gameplayEn:
+      '• **No turns - both players play simultaneously!** At any time, place a card from your hand onto either center pile if it is **1 rank higher or lower** than the top card (wrapping around: **A on K** or **K on A**).\n• **Refill hand:** Immediately draw back up to **5 cards** from your personal draw pile after playing.\n• **Stuck?** If neither player can play, both simultaneously flip a new card from the two side piles onto the center piles and keep going.\n• **Winning:** The first player to empty both their hand and personal draw pile wins.',
+  },
+  {
+    id: 'president',
+    nogaRecommended: false,
+    category: 'strategy',
+    isShort: false,
+    minPlayers: 3,
+    maxPlayers: 8,
+    durationHe: "~15 דק'",
+    durationEn: '~15 mins',
+    winMode: 'single_winner',
+    nameHe: 'פרזידנט / מלך-עבד',
+    nameEn: 'President',
+    shortSummaryHe:
+      'משחק טיפוס וסטטוס: נפטרים מהקלפים הכי מהר כדי להפוך למלך ולקבל קלפים חזקים בסיבוב הבא.',
+    shortSummaryEn:
+      'A climbing card game: empty your hand first to become President and claim the strongest cards next round!',
+    playersNoteHe: '3–8 שחקנים',
+    playersNoteEn: '3–8 players',
+    objectiveHe:
+      'להיפטר מכל הקלפים ביד הכי מהר כדי להפוך ל"מלך" (פרזידנט) בסיבוב הבא.',
+    objectiveEn:
+      'Empty your hand as fast as possible to become the President for the next round.',
+    setupHe:
+      'חפיסה שלמה ללא ג׳וקרים. מחלקים את כל החפיסה שווה בשווה בין כל השחקנים.',
+    setupEn:
+      'Use a standard 52-card deck (no Jokers). Deal the entire deck evenly among all players.',
+    gameplayHe:
+      '• **פתיחה:** השחקן עם **תלתן 3 (♣3)** מתחיל.\n• **הנחת קלפים:** בתורו, שחקן יכול להניח קלף בודד, זוג, שלישייה או רביעייה - שחייבים להיות **גבוהים יותר** ובאותה כמות כמו מה שעל השולחן.\n• **סדר הכוח:** **3** הכי נמוך, ואחריו 4 עד A, והקלף החזק ביותר הוא **2** שמנקה את הערימה.\n• **עובר / ניקוי שולחן:** אם אין מה לשים, אומרים **"עובר"**. כולם עוברים? השחקן האחרון שהניח קלף מנקה את השולחן ומתחיל סיבוב חדש.\n• **סיום סיבוב:** הראשון שסיים הוא ה**"מלך"**, והאחרון הוא ה**"עבד"**. בתחילת הסיבוב הבא, העבד חייב לתת למלך את **שני הקלפים הכי חזקים שלו** ולקבל מהמלך בתמורה שני קלפים לבחירתו.',
+    gameplayEn:
+      '• **Start:** The player holding the **3 of Clubs (♣3)** leads.\n• **Playing sets:** On your turn, play a single card, pair, triple, or four-of-a-kind that is **strictly higher** and matches the exact number of cards currently on the table.\n• **Card ranking:** **3** is lowest, ascending 4 through Ace, and **2** is the highest card (clears the pile immediately).\n• **Pass & clear:** If you cannot or choose not to beat the pile, say **"Pass"**. When everyone passes, the last player who played clears the pile and leads a new trick.\n• **End of round:** First player out becomes **President (King)** and last becomes **Scum (Slave)**. Next round, the Scum must hand their **2 strongest cards** to the President in exchange for any 2 cards of the President\'s choice.',
   },
 ];
 
