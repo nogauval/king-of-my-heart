@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Calculator,
-  Check,
   Copy,
   Edit3,
   Heart,
   Layers,
+  Link2,
   Play,
   Plus,
+  Share,
   Sparkles,
   Target,
   Trash2,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { getLocalizedField, UI_STRINGS } from '../i18n';
 import type { Game, Language } from '../types';
+import { buildShareGameUrl } from '../utils/gameSharing';
 
 interface ExpandedGameCardProps {
   game: Game;
@@ -29,7 +31,7 @@ interface ExpandedGameCardProps {
   onOpenCheatSheet?: (game: Game, activeLang: Language) => void;
   onEdit: (game: Game) => void;
   onDelete: (gameId: string) => void;
-  onCopied: () => void;
+  onNotify: (msg: string) => void;
 }
 
 export function ExpandedGameCard({
@@ -44,22 +46,37 @@ export function ExpandedGameCard({
   onOpenCheatSheet,
   onEdit,
   onDelete,
-  onCopied,
+  onNotify,
 }: ExpandedGameCardProps) {
-  // Per-game language override (resets automatically when card closes or app language changes)
   const [cardLang, setCardLang] = useState<Language>(lang);
   const tApp = UI_STRINGS[lang];
   const tCard = UI_STRINGS[cardLang];
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const shareAnchorRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   useEffect(() => {
     setCardLang(lang);
   }, [lang, game.id]);
+
+  // Tap-outside to close share popover
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        shareAnchorRef.current &&
+        !shareAnchorRef.current.contains(e.target as Node)
+      ) {
+        setShareMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [shareMenuOpen]);
 
   const name = getLocalizedField(game.nameHe, game.nameEn, cardLang);
   const playersNote = getLocalizedField(
@@ -115,6 +132,7 @@ export function ExpandedGameCard({
   const handleClose = () => {
     if (isClosing) return;
     setIsClosing(true);
+    setShareMenuOpen(false);
     setIsOpen(false);
     const el = cardRef.current;
     if (el && sourceRect) {
@@ -143,6 +161,8 @@ export function ExpandedGameCard({
       if (e.key === 'Escape') {
         if (confirmDeleteOpen) {
           setConfirmDeleteOpen(false);
+        } else if (shareMenuOpen) {
+          setShareMenuOpen(false);
         } else {
           handleClose();
         }
@@ -151,7 +171,20 @@ export function ExpandedGameCard({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [confirmDeleteOpen, isClosing]);
+  }, [confirmDeleteOpen, shareMenuOpen, isClosing]);
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  };
 
   const stripBoldMarkers = (text: string) =>
     text.replace(/\*\*(.*?)\*\*/g, '$1');
@@ -186,19 +219,38 @@ export function ExpandedGameCard({
       stripBoldMarkers(gameplay),
     ].join('\n');
 
-    try {
-      await navigator.clipboard.writeText(formatted);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = formatted;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
+    await copyToClipboard(formatted);
+    setShareMenuOpen(false);
+    onNotify(tApp.copied);
+  };
+
+  const handleCopyGameLink = async () => {
+    const url = buildShareGameUrl(game);
+    await copyToClipboard(url);
+    setShareMenuOpen(false);
+    onNotify(tApp.linkCopied);
+  };
+
+  const handleNativeShare = async () => {
+    const url = buildShareGameUrl(game);
+    setShareMenuOpen(false);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `🃏 ${name} — King of My Heart`,
+          text: `${name} (${playersNote})`,
+          url,
+        });
+        return;
+      } catch (err) {
+        // Ignore user-cancelled share sheet
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
     }
-    setCopied(true);
-    onCopied();
-    window.setTimeout(() => setCopied(false), 1800);
+    await copyToClipboard(url);
+    onNotify(tApp.linkCopied);
   };
 
   return (
@@ -221,7 +273,7 @@ export function ExpandedGameCard({
           <div className="noga-badge">{tCard.nogaRecommends}</div>
         )}
 
-        {/* Top bar anchored cleanly: Close (transformed from 🃏) + Title, and + / Heart on opposite side */}
+        {/* Top bar anchored cleanly */}
         <div className="card-top-row">
           <div className="card-title-group">
             <button
@@ -322,8 +374,9 @@ export function ExpandedGameCard({
           </section>
         </div>
 
-        {/* Compact Action Bar: Icon-only Edit & Delete, compact Copy Rules, and per-card EN/HE toggle */}
-        <div className="expanded-footer-bar" dir="ltr">
+        {/* Clean 3-zone Bottom Action Bar:
+            Left: Edit & Delete | Center: HE / EN Toggle | Right: iOS Share Icon + Popover */}
+        <div className="expanded-footer-bar three-zone" dir="ltr">
           <div className="expanded-footer-icons">
             <button
               id="btn-edit-game"
@@ -348,23 +401,6 @@ export function ExpandedGameCard({
             </button>
           </div>
 
-          <button
-            id="btn-copy-rules"
-            type="button"
-            className={`footer-action-btn compact-copy ${copied ? 'copied' : ''}`}
-            onClick={handleCopyRules}
-            aria-label={tCard.copyRules}
-            title={tCard.copyRules}
-          >
-            {copied ? (
-              <Check size={15} strokeWidth={2.4} />
-            ) : (
-              <Copy size={15} strokeWidth={2.2} />
-            )}
-            <span>{copied ? tCard.copied : tCard.copyRules}</span>
-          </button>
-
-          {/* Per-game EN / HE toggle (only translates this expanded card) */}
           <div
             id="card-lang-toggle"
             className="card-lang-pill"
@@ -388,6 +424,62 @@ export function ExpandedGameCard({
               aria-pressed={cardLang === 'en'}
             >
               EN
+            </button>
+          </div>
+
+          <div ref={shareAnchorRef} className="share-anchor">
+            {shareMenuOpen && (
+              <div
+                id="share-popover-menu"
+                className="share-popover"
+                dir={lang === 'he' ? 'rtl' : 'ltr'}
+                role="menu"
+              >
+                <button
+                  id="btn-share-native"
+                  type="button"
+                  className="share-popover-item"
+                  role="menuitem"
+                  onClick={handleNativeShare}
+                >
+                  <Share size={16} strokeWidth={2.2} />
+                  <span>{tApp.shareGame}</span>
+                </button>
+
+                <button
+                  id="btn-share-copy-link"
+                  type="button"
+                  className="share-popover-item"
+                  role="menuitem"
+                  onClick={handleCopyGameLink}
+                >
+                  <Link2 size={16} strokeWidth={2.2} />
+                  <span>{tApp.copyGameLink}</span>
+                </button>
+
+                <button
+                  id="btn-share-copy-rules"
+                  type="button"
+                  className="share-popover-item"
+                  role="menuitem"
+                  onClick={handleCopyRules}
+                >
+                  <Copy size={16} strokeWidth={2.2} />
+                  <span>{tApp.copyRules}</span>
+                </button>
+              </div>
+            )}
+
+            <button
+              id="btn-share-menu"
+              type="button"
+              className={`footer-icon-btn share-btn ${shareMenuOpen ? 'active' : ''}`}
+              onClick={() => setShareMenuOpen((v) => !v)}
+              aria-label={tApp.share}
+              aria-expanded={shareMenuOpen}
+              title={tApp.share}
+            >
+              <Share size={17} strokeWidth={2.2} />
             </button>
           </div>
         </div>

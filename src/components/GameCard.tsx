@@ -36,14 +36,20 @@ export function GameCard({
       ? `${game.minPlayers} ${t.playersUnit}`
       : `${game.minPlayers}–${game.maxPlayers} ${t.playersUnit}`;
 
-  const categoryIcon =
-    game.category === 'speed' ? '⚡' : game.category === 'strategy' ? '🧠' : null;
-  const categoryTitle =
+  const categoryMeta =
     game.category === 'speed'
-      ? t.categorySpeed
+      ? { icon: '⚡', title: t.categorySpeed }
       : game.category === 'strategy'
-      ? t.categoryStrategy
-      : '';
+      ? { icon: '🧠', title: t.categoryStrategy }
+      : game.category === 'luck'
+      ? { icon: '🎲', title: t.categoryLuck }
+      : game.category === 'party'
+      ? { icon: '🎉', title: t.categoryParty }
+      : game.category === 'memory'
+      ? { icon: '🧩', title: t.categoryMemory }
+      : null;
+  const categoryIcon = categoryMeta?.icon ?? null;
+  const categoryTitle = categoryMeta?.title ?? '';
 
   return (
     <article

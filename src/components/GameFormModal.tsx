@@ -1,7 +1,20 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Loader2, Save, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  Loader2,
+  Save,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { UI_STRINGS } from '../i18n';
 import type { Game, GameCategory, Language, WinMode } from '../types';
+import {
+  inferIsShortFromDuration,
+  parsePastedRules,
+} from '../utils/gameSharing';
 import { translateHeToEn } from '../utils/translate';
 
 interface GameFormModalProps {
@@ -20,6 +33,13 @@ export function GameFormModal({
   const t = UI_STRINGS[lang];
   const isEditing = Boolean(initialGame);
 
+  // Smart Paste state
+  const [smartPasteOpen, setSmartPasteOpen] = useState(false);
+  const [smartPasteText, setSmartPasteText] = useState('');
+  const [smartPasteStatus, setSmartPasteStatus] = useState<
+    'idle' | 'success' | 'empty'
+  >('idle');
+
   const [nameHe, setNameHe] = useState(initialGame?.nameHe ?? '');
   const [nameEn, setNameEn] = useState(initialGame?.nameEn ?? '');
   const [minPlayers, setMinPlayers] = useState(initialGame?.minPlayers ?? 2);
@@ -27,18 +47,17 @@ export function GameFormModal({
   const [durationHe, setDurationHe] = useState(
     initialGame?.durationHe ?? '~10 דקות'
   );
-  const [durationEn, setDurationEn] = useState(
-    initialGame?.durationEn ?? ''
-  );
+  const [durationEn, setDurationEn] = useState(initialGame?.durationEn ?? '');
   const [winMode, setWinMode] = useState<WinMode>(
     initialGame?.winMode ?? 'single_winner'
   );
-  const [category, setCategory] = useState<GameCategory>(
-    initialGame?.category ?? 'strategy'
+  const [category, setCategory] = useState<GameCategory | ''>(
+    initialGame?.category ?? ''
   );
   const [isShort, setIsShort] = useState<boolean>(
-    Boolean(initialGame?.isShort)
+    initialGame?.isShort ?? inferIsShortFromDuration(initialGame?.durationHe ?? '~10 דקות')
   );
+  const [shortTouched, setShortTouched] = useState<boolean>(Boolean(initialGame));
   const [nogaRecommended, setNogaRecommended] = useState(
     Boolean(initialGame?.nogaRecommended)
   );
@@ -67,6 +86,52 @@ export function GameFormModal({
   const [showEnglish, setShowEnglish] = useState(lang === 'en');
   const [isSaving, setIsSaving] = useState(false);
 
+  const handleApplySmartPaste = () => {
+    const parsed = parsePastedRules(smartPasteText);
+    const hasAny = Boolean(
+      parsed.name ||
+        parsed.playersNote ||
+        parsed.objective ||
+        parsed.setup ||
+        parsed.gameplay
+    );
+    if (!hasAny) {
+      setSmartPasteStatus('empty');
+      return;
+    }
+
+    if (parsed.name) setNameHe(parsed.name);
+    if (parsed.minPlayers !== undefined) setMinPlayers(parsed.minPlayers);
+    if (parsed.maxPlayers !== undefined) setMaxPlayers(parsed.maxPlayers);
+    if (parsed.duration) setDurationHe(parsed.duration);
+    if (parsed.playersNote) setPlayersNoteHe(parsed.playersNote);
+    if (parsed.objective) {
+      setObjectiveHe(parsed.objective);
+      if (!shortSummaryHe.trim()) {
+        setShortSummaryHe(parsed.objective);
+      }
+    }
+    if (parsed.setup) setSetupHe(parsed.setup);
+    if (parsed.gameplay) setGameplayHe(parsed.gameplay);
+    if (parsed.isShort !== undefined) {
+      setIsShort(parsed.isShort);
+      setShortTouched(true);
+    }
+
+    setSmartPasteStatus('success');
+    window.setTimeout(() => {
+      setSmartPasteOpen(false);
+      setSmartPasteStatus('idle');
+    }, 900);
+  };
+
+  const handleDurationChange = (val: string) => {
+    setDurationHe(val);
+    if (!shortTouched) {
+      setIsShort(inferIsShortFromDuration(val));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
@@ -89,7 +154,6 @@ export function GameFormModal({
     let resolvedSetupEn = setupEn.trim();
     let resolvedGameplayEn = gameplayEn.trim();
 
-    // Auto-translate blank English fields from Hebrew when online (silent fallback if offline/error)
     if (typeof navigator !== 'undefined' && navigator.onLine) {
       const [trName, trSummary, trObjective, trSetup, trGameplay] =
         await Promise.all([
@@ -128,7 +192,7 @@ export function GameFormModal({
           .toString(36)
           .slice(2, 6)}`,
       nogaRecommended,
-      category,
+      category: category || undefined,
       isShort,
       scorekeeperType: initialGame?.scorekeeperType,
       powerCards: initialGame?.powerCards,
@@ -164,7 +228,10 @@ export function GameFormModal({
       aria-modal="true"
       aria-label={isEditing ? t.editGameTitle : t.newGameTitle}
     >
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-card game-form-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <h2 className="modal-title">
             <span>🃏</span>
@@ -180,8 +247,77 @@ export function GameFormModal({
           </button>
         </div>
 
-        <form id="game-form" className="modal-body" onSubmit={handleSubmit}>
-          <div className="modal-inner-box">
+        <form
+          id="game-form"
+          className="modal-body sleek-scroll game-form-body"
+          onSubmit={handleSubmit}
+        >
+          {/* 1. Smart Paste / Auto-Fill from Notes */}
+          <div className="smart-paste-section">
+            <button
+              id="btn-toggle-smart-paste"
+              type="button"
+              className={`smart-paste-trigger ${smartPasteOpen ? 'open' : ''}`}
+              onClick={() => {
+                setSmartPasteOpen((v) => !v);
+                setSmartPasteStatus('idle');
+              }}
+              aria-expanded={smartPasteOpen}
+            >
+              <span className="smart-paste-trigger-left">
+                <ClipboardPaste size={16} strokeWidth={2.2} />
+                <span>{t.smartPasteBtn}</span>
+              </span>
+              {smartPasteOpen ? (
+                <ChevronUp size={16} />
+              ) : (
+                <ChevronDown size={16} />
+              )}
+            </button>
+
+            {smartPasteOpen && (
+              <div className="smart-paste-drawer">
+                <textarea
+                  id="input-smart-paste"
+                  className="text-area"
+                  rows={5}
+                  value={smartPasteText}
+                  onChange={(e) => {
+                    setSmartPasteText(e.target.value);
+                    setSmartPasteStatus('idle');
+                  }}
+                  placeholder={t.smartPastePlaceholder}
+                />
+                <div className="smart-paste-actions">
+                  <button
+                    id="btn-apply-smart-paste"
+                    type="button"
+                    className="smart-paste-apply-btn"
+                    onClick={handleApplySmartPaste}
+                    disabled={!smartPasteText.trim()}
+                  >
+                    {smartPasteStatus === 'success' ? (
+                      <>
+                        <Check size={15} strokeWidth={2.6} />
+                        <span>{t.smartPasteSuccess}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={15} strokeWidth={2.3} />
+                        <span>{t.smartPasteApply}</span>
+                      </>
+                    )}
+                  </button>
+                  {smartPasteStatus === 'empty' && (
+                    <span className="error-text">{t.smartPasteEmpty}</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 2. Core Game Details (Airy, aligned rows) */}
+          <div className="form-section">
             <div className="field-group">
               <label className="field-label" htmlFor="input-name-he">
                 {t.nameHeLabel}
@@ -197,7 +333,7 @@ export function GameFormModal({
               />
             </div>
 
-            <div className="two-col">
+            <div className="two-col align-end">
               <div className="field-group">
                 <label className="field-label" htmlFor="input-min-players">
                   {t.minPlayersLabel}
@@ -207,7 +343,7 @@ export function GameFormModal({
                   type="number"
                   min={1}
                   max={20}
-                  className="text-input"
+                  className="text-input num-center"
                   value={minPlayers}
                   onChange={(e) => setMinPlayers(Number(e.target.value))}
                 />
@@ -221,14 +357,14 @@ export function GameFormModal({
                   type="number"
                   min={1}
                   max={20}
-                  className="text-input"
+                  className="text-input num-center"
                   value={maxPlayers}
                   onChange={(e) => setMaxPlayers(Number(e.target.value))}
                 />
               </div>
             </div>
 
-            <div className="two-col">
+            <div className="two-col align-end">
               <div className="field-group">
                 <label className="field-label" htmlFor="input-duration-he">
                   {t.durationHeLabel}
@@ -238,7 +374,7 @@ export function GameFormModal({
                   type="text"
                   className="text-input"
                   value={durationHe}
-                  onChange={(e) => setDurationHe(e.target.value)}
+                  onChange={(e) => handleDurationChange(e.target.value)}
                   placeholder="~15 דקות"
                 />
               </div>
@@ -261,7 +397,7 @@ export function GameFormModal({
               </div>
             </div>
 
-            <div className="two-col">
+            <div className="two-col align-end">
               <div className="field-group">
                 <label className="field-label" htmlFor="input-category">
                   {t.categoryLabel}
@@ -270,36 +406,36 @@ export function GameFormModal({
                   id="input-category"
                   className="select-input"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as GameCategory)}
+                  onChange={(e) =>
+                    setCategory(e.target.value as GameCategory | '')
+                  }
                 >
+                  <option value="">{t.categoryNone}</option>
                   <option value="strategy">🧠 {t.categoryStrategy}</option>
                   <option value="speed">⚡ {t.categorySpeed}</option>
+                  <option value="luck">🎲 {t.categoryLuck}</option>
+                  <option value="party">🎉 {t.categoryParty}</option>
+                  <option value="memory">🧩 {t.categoryMemory}</option>
                 </select>
               </div>
-              <div className="field-group" style={{ justifyContent: 'flex-end' }}>
-                <div
-                  className="toggle-row"
-                  style={{ height: 42 }}
-                  onClick={() => setIsShort((v) => !v)}
-                  role="switch"
-                  aria-checked={isShort}
-                  tabIndex={0}
-                >
-                  <span
-                    className="field-label"
-                    style={{ color: 'var(--text-primary)', fontSize: '0.78rem' }}
-                  >
-                    {t.shortGameToggle}
-                  </span>
-                  <span className={`toggle-switch ${isShort ? 'on' : ''}`}>
-                    <span className="toggle-knob" />
-                  </span>
-                </div>
-              </div>
+
+              <button
+                id="btn-toggle-short-game"
+                type="button"
+                className={`inline-chip-toggle ${isShort ? 'active' : ''}`}
+                aria-pressed={isShort}
+                onClick={() => {
+                  setShortTouched(true);
+                  setIsShort((v) => !v);
+                }}
+              >
+                <span>⏱️</span>
+                <span>{t.shortGameToggle}</span>
+              </button>
             </div>
 
             <div
-              className="toggle-row"
+              className="toggle-row subtle"
               onClick={() => setNogaRecommended((v) => !v)}
               role="switch"
               aria-checked={nogaRecommended}
@@ -311,7 +447,10 @@ export function GameFormModal({
                 }
               }}
             >
-              <span className="field-label" style={{ color: 'var(--text-primary)' }}>
+              <span
+                className="field-label"
+                style={{ color: 'var(--text-primary)', fontSize: '0.86rem' }}
+              >
                 {t.nogaRecToggle}
               </span>
               <span className={`toggle-switch ${nogaRecommended ? 'on' : ''}`}>
@@ -320,7 +459,10 @@ export function GameFormModal({
             </div>
           </div>
 
-          <div className="modal-inner-box">
+          <div className="form-divider" />
+
+          {/* 3. Rules Content */}
+          <div className="form-section">
             <div className="field-group">
               <label className="field-label" htmlFor="input-summary-he">
                 {t.summaryHeLabel}
@@ -392,7 +534,7 @@ export function GameFormModal({
             </div>
           </div>
 
-          {/* Optional English Translation Fields */}
+          {/* 4. Optional English Translation Fields */}
           <button
             type="button"
             className="secondary-btn"
@@ -403,7 +545,7 @@ export function GameFormModal({
           </button>
 
           {showEnglish && (
-            <div className="modal-inner-box" dir="ltr">
+            <div className="form-section" dir="ltr">
               <div className="field-group">
                 <label className="field-label">Game Name (English)</label>
                 <input
@@ -413,7 +555,7 @@ export function GameFormModal({
                   onChange={(e) => setNameEn(e.target.value)}
                 />
               </div>
-              <div className="two-col">
+              <div className="two-col align-end">
                 <div className="field-group">
                   <label className="field-label">Duration (English)</label>
                   <input
@@ -473,20 +615,22 @@ export function GameFormModal({
           )}
         </form>
 
-        <button
-          id="btn-save-game"
-          type="submit"
-          form="game-form"
-          className="primary-btn"
-          disabled={isSaving}
-        >
-          {isSaving ? (
-            <Loader2 size={17} strokeWidth={2.3} className="spin-icon" />
-          ) : (
-            <Save size={17} strokeWidth={2.3} />
-          )}
-          <span>{isSaving ? t.translatingAndSaving : t.saveGame}</span>
-        </button>
+        <div className="sticky-form-footer">
+          <button
+            id="btn-save-game"
+            type="submit"
+            form="game-form"
+            className="primary-btn"
+            disabled={isSaving}
+          >
+            {isSaving ? (
+              <Loader2 size={17} strokeWidth={2.3} className="spin-icon" />
+            ) : (
+              <Save size={17} strokeWidth={2.3} />
+            )}
+            <span>{isSaving ? t.translatingAndSaving : t.saveGame}</span>
+          </button>
+        </div>
       </div>
     </div>
   );
