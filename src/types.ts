@@ -1,5 +1,5 @@
 export type WinMode = 'single_winner' | 'multiple_winners' | 'single_loser';
-export type GameCategory = 'speed' | 'strategy';
+export type GameCategory = 'strategy' | 'speed' | 'luck' | 'party' | 'memory';
 export type FilterTag = 'favorites' | 'short' | 'speed' | 'strategy';
 
 export type Language = 'he' | 'en';

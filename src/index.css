@@ -2720,3 +2720,244 @@ body,
   text-align: center;
   margin: 0 auto;
 }
+
+/* ==========================================================================
+   iOS Share Popover Menu & 3-Zone Expanded Card Footer
+   ========================================================================== */
+
+.expanded-footer-bar.three-zone {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.expanded-footer-bar.three-zone .expanded-footer-icons {
+  justify-self: start;
+}
+
+.expanded-footer-bar.three-zone .card-lang-pill {
+  justify-self: center;
+}
+
+.share-anchor {
+  position: relative;
+  justify-self: end;
+}
+
+.footer-icon-btn.share-btn.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}
+
+.share-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 205px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 40;
+  transform-origin: bottom right;
+  animation: sharePopoverIn 0.2s var(--ease-spring) both;
+}
+
+@keyframes sharePopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.share-popover-item {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.share-popover-item svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.share-popover-item:hover,
+.share-popover-item:active {
+  background: var(--bg-inner-strong);
+}
+
+/* ==========================================================================
+   Redesigned Airy GameFormModal + Smart Paste
+   ========================================================================== */
+
+.game-form-modal {
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+.game-form-body {
+  gap: 16px;
+  padding-bottom: 18px;
+}
+
+.smart-paste-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.smart-paste-trigger {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  color: var(--gold);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.smart-paste-trigger:active {
+  transform: scale(0.98);
+}
+
+.smart-paste-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.smart-paste-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-inner);
+  border: 1px solid var(--border-inner);
+  animation: fadeIn 0.18s ease both;
+}
+
+.smart-paste-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.smart-paste-apply-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-fill) 100%);
+  color: var(--accent-contrast, #09090B);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.smart-paste-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.smart-paste-apply-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.form-divider {
+  height: 1px;
+  width: 100%;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.two-col.align-end {
+  align-items: end;
+}
+
+.text-input.num-center {
+  text-align: center;
+  font-weight: 700;
+}
+
+.inline-chip-toggle {
+  height: 41px;
+  width: 100%;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+}
+
+.inline-chip-toggle:active {
+  transform: scale(0.97);
+}
+
+.inline-chip-toggle.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}
+
+.toggle-row.subtle {
+  background: var(--bg-inner);
+  border-color: var(--border-inner);
+}
+
+.sticky-form-footer {
+  position: relative;
+  padding-top: 8px;
+  margin-top: -6px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--bg-surface) 28%,
+    var(--bg-surface) 100%
+  );
+  flex-shrink: 0;
+}

@@ -29,6 +29,7 @@ import type {
   MatchRecord,
   ThemeMode,
 } from './types';
+import { decodeGameFromHash } from './utils/gameSharing';
 
 const STORAGE_KEYS = {
   games: 'komh_games_v5',
@@ -134,6 +135,54 @@ export function App() {
     game: Game;
     lang: Language;
   } | null>(null);
+  const [pendingImportGame, setPendingImportGame] = useState<Game | null>(null);
+
+  // Detect shared game link (#import=...) on app load and hash changes
+  useEffect(() => {
+    const checkHash = () => {
+      const decoded = decodeGameFromHash(window.location.hash);
+      if (decoded) {
+        setPendingImportGame(decoded);
+      }
+    };
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+    return () => window.removeEventListener('hashchange', checkHash);
+  }, []);
+
+  const clearImportHash = () => {
+    if (window.location.hash.includes('import=')) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
+  };
+
+  const handleConfirmImportGame = () => {
+    if (!pendingImportGame) return;
+    setGames((prev) => {
+      const idTaken = prev.some((g) => g.id === pendingImportGame.id);
+      const gameToAdd: Game = idTaken
+        ? {
+            ...pendingImportGame,
+            id: `shared-${Date.now().toString(36)}-${Math.random()
+              .toString(36)
+              .slice(2, 5)}`,
+          }
+        : pendingImportGame;
+      return [gameToAdd, ...prev];
+    });
+    setPendingImportGame(null);
+    clearImportHash();
+    showToast(t.importGameSuccess);
+  };
+
+  const handleCancelImportGame = () => {
+    setPendingImportGame(null);
+    clearImportHash();
+  };
 
   // Easter Egg: Expanding Logo Love Overlay ("אני אוהבת אותך❤️")
   const [logoLoveOpen, setLogoLoveOpen] = useState(false);
@@ -204,6 +253,7 @@ export function App() {
     Boolean(scorekeeperGame) ||
     Boolean(plusChooserGame) ||
     Boolean(cheatSheetState) ||
+    Boolean(pendingImportGame) ||
     logoLoveOpen;
 
   const handlePlusAction = (game: Game) => {
@@ -542,7 +592,7 @@ export function App() {
           }
           onEdit={(g) => setGameFormState({ open: true, editingGame: g })}
           onDelete={handleDeleteGame}
-          onCopied={() => showToast(t.copied)}
+          onNotify={(msg) => showToast(msg)}
         />
       )}
 
@@ -552,6 +602,94 @@ export function App() {
           initialLang={cheatSheetState.lang}
           onClose={() => setCheatSheetState(null)}
         />
+      )}
+
+      {pendingImportGame && (
+        <div
+          id="import-game-backdrop"
+          className="modal-backdrop"
+          style={{ zIndex: 170 }}
+          onClick={handleCancelImportGame}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.importGameTitle}
+        >
+          <div
+            id="import-game-modal"
+            className="modal-card compact"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h2 className="modal-title">
+                <span>🃏</span>
+                <span>{t.importGameTitle}</span>
+              </h2>
+              <button
+                id="btn-close-import-modal"
+                type="button"
+                className="icon-btn"
+                onClick={handleCancelImportGame}
+                aria-label={t.close}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="modal-inner-box">
+              <p className="rule-section-body" style={{ fontWeight: 700 }}>
+                {t.importGameQuestion(
+                  getLocalizedField(
+                    pendingImportGame.nameHe,
+                    pendingImportGame.nameEn,
+                    lang
+                  )
+                )}
+              </p>
+              <p className="hint-text">
+                {getLocalizedField(
+                  pendingImportGame.playersNoteHe,
+                  pendingImportGame.playersNoteEn,
+                  lang
+                )}{' '}
+                ·{' '}
+                {getLocalizedField(
+                  pendingImportGame.durationHe,
+                  pendingImportGame.durationEn,
+                  lang
+                )}
+              </p>
+              {(pendingImportGame.shortSummaryHe ||
+                pendingImportGame.shortSummaryEn) && (
+                <p className="hint-text">
+                  {getLocalizedField(
+                    pendingImportGame.shortSummaryHe,
+                    pendingImportGame.shortSummaryEn,
+                    lang
+                  )}
+                </p>
+              )}
+            </div>
+
+            <div className="two-col">
+              <button
+                id="btn-cancel-import-game"
+                type="button"
+                className="secondary-btn"
+                onClick={handleCancelImportGame}
+              >
+                {t.cancel}
+              </button>
+              <button
+                id="btn-confirm-import-game"
+                type="button"
+                className="primary-btn"
+                onClick={handleConfirmImportGame}
+              >
+                {t.importGameConfirm}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {plusChooserGame && (
