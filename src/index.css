@@ -2961,3 +2961,290 @@ body,
   );
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Compact Range Picker Buttons, iOS Dual Scroll-Wheel & Setup Quick-Builder
+   ========================================================================== */
+
+.range-picker-btn {
+  width: 100%;
+  height: 41px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+}
+
+.range-picker-btn svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.range-picker-btn:active {
+  transform: scale(0.97);
+  border-color: var(--gold-border);
+}
+
+/* iOS-style Dual Scroll-Wheel Sheet */
+.wheel-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+  animation: fadeIn 0.18s ease both;
+}
+
+.wheel-sheet {
+  width: 100%;
+  max-width: 390px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 26px;
+  padding: 16px;
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: wheelSheetUp 0.28s var(--ease-spring) both;
+}
+
+@keyframes wheelSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wheel-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wheel-sheet-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.wheel-columns-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.wheel-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.wheel-col-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.wheel-viewport {
+  position: relative;
+  width: 100%;
+  height: 190px; /* 5 rows * 38px */
+  border-radius: 14px;
+  background: var(--bg-inner);
+  border: 1px solid var(--border-inner);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 18%,
+    #000 38%,
+    #000 62%,
+    rgba(0, 0, 0, 0.45) 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 18%,
+    #000 38%,
+    #000 62%,
+    rgba(0, 0, 0, 0.45) 82%,
+    transparent 100%
+  );
+}
+
+.wheel-highlight-band {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 76px; /* 2 * 38px */
+  height: 38px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wheel-scroller {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.wheel-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel-spacer {
+  height: 76px; /* 2 * 38px */
+  flex-shrink: 0;
+}
+
+.wheel-item {
+  width: 100%;
+  height: 38px;
+  scroll-snap-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.wheel-item.selected {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* Optional Edit Summary Link */
+.edit-summary-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 2px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold);
+  opacity: 0.88;
+  transition: opacity 0.15s ease;
+}
+
+.edit-summary-link:hover {
+  opacity: 1;
+}
+
+/* Compact 2x2 Setup Quick-Builder */
+.setup-builder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.setup-pill-btn,
+.setup-select-pill {
+  height: 36px;
+  width: 100%;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--bg-inner);
+  border: 1px solid var(--border-inner);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.setup-select-pill {
+  text-align: center;
+  text-align-last: center;
+  outline: none;
+  cursor: pointer;
+}
+
+.setup-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.setup-pill-btn.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}
+
+.partial-deck-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--bg-inner);
+  border: 1px solid var(--border-inner);
+  animation: fadeIn 0.18s ease both;
+}
+
+.partial-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.partial-preset-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.partial-preset-chip.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}
+
+.text-input.compact-input {
+  padding: 7px 10px;
+  font-size: 0.84rem;
+}
