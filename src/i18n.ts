@@ -24,14 +24,12 @@ export const UI_STRINGS = {
     // Quick Filter Bar (below slider)
     filterFavorites: 'מועדפים',
     filterShort: 'קצר',
-    filterSpeed: 'מהירות',
-    filterStrategy: 'אסטרטגיה',
+    filterCategoryAll: 'קטגוריה: הכל',
     categoryLabel: 'קטגוריה',
     categoryNone: 'ללא / כללי',
     categorySpeed: 'מהירות',
     categoryStrategy: 'אסטרטגיה',
     categoryLuck: 'מזל',
-    categoryParty: 'מסיבה / חברה',
     categoryMemory: 'זיכרון / ריכוז',
     shortGameToggle: 'משחק קצר',
     // Cheat Sheet & Live Scorekeeper
@@ -206,15 +204,13 @@ export const UI_STRINGS = {
     // Quick Filter Bar
     filterFavorites: 'Favorites',
     filterShort: 'Short',
-    filterSpeed: 'Speed',
-    filterStrategy: 'Strategy',
+    filterCategoryAll: 'Category: All',
     categoryLabel: 'Category',
     categoryNone: 'None / General',
     categorySpeed: 'Speed',
     categoryStrategy: 'Strategy',
     categoryLuck: 'Luck',
-    categoryParty: 'Party',
-    categoryMemory: 'Memory',
+    categoryMemory: 'Memory / Focus',
     shortGameToggle: 'Short (≤10m)',
     // Cheat Sheet & Live Scorekeeper
     powerCardsTitle: 'Special Cards Cheat Sheet',

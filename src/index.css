@@ -3248,3 +3248,51 @@ body,
   padding: 7px 10px;
   font-size: 0.84rem;
 }
+
+/* ==========================================================================
+   Filter Bar with Integrated Category Dropdown
+   ========================================================================== */
+
+.filter-bar.with-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-inner);
+  border: 1px solid var(--border-inner);
+}
+
+.filter-bar.with-dropdown .filter-pill {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+
+.filter-category-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-category-select:focus {
+  border-color: var(--gold-fill);
+}
+
+.filter-category-select.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}

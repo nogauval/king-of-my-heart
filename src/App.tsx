@@ -25,6 +25,7 @@ import type {
   BackupPayload,
   FilterTag,
   Game,
+  GameCategory,
   Language,
   MatchRecord,
   ThemeMode,
@@ -32,7 +33,8 @@ import type {
 import { decodeGameFromHash } from './utils/gameSharing';
 
 const STORAGE_KEYS = {
-  games: 'komh_games_v5',
+  games: 'komh_games_v6',
+  gamesLegacyV5: 'komh_games_v5',
   gamesLegacyV4: 'komh_games_v4',
   gamesLegacyV3: 'komh_games_v3',
   gamesLegacyV2: 'komh_games_v2',
@@ -58,18 +60,32 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 function loadInitialGames(): Game[] {
-  const v5 = readStorage<Game[] | null>(STORAGE_KEYS.games, null);
-  if (v5) return v5;
+  const v6 = readStorage<Game[] | null>(STORAGE_KEYS.games, null);
+  if (v6) return v6;
 
-  // Migrate any custom games from previous versions while refreshing starter rules
+  // Migrate any custom games from previous versions while refreshing starter games & categories
   const legacy =
+    readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV5, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV4, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV3, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV2, null) ??
     readStorage<Game[] | null>(STORAGE_KEYS.gamesLegacyV1, null);
   if (legacy) {
     const starterIds = new Set(STARTER_GAMES.map((g) => g.id));
-    const customGames = legacy.filter((g) => !starterIds.has(g.id));
+    const customGames = legacy
+      .filter((g) => !starterIds.has(g.id))
+      .map((g) => {
+        const cleanedCategory =
+          (g.category as string) === 'party' ? undefined : g.category;
+        // Auto-tag custom game "10" as luck if present
+        if (
+          !cleanedCategory &&
+          (g.nameHe.trim() === '10' || g.nameEn.trim() === '10')
+        ) {
+          return { ...g, category: 'luck' as GameCategory };
+        }
+        return { ...g, category: cleanedCategory };
+      });
     return [...customGames, ...STARTER_GAMES];
   }
   return STARTER_GAMES;
@@ -105,6 +121,7 @@ export function App() {
   // Filter & Randomizer state
   const [playerCount, setPlayerCount] = useState<number>(0);
   const [activeFilters, setActiveFilters] = useState<FilterTag[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState<GameCategory | ''>('');
   const [isRolling, setIsRolling] = useState(false);
   const [rollingGameId, setRollingGameId] = useState<string | null>(null);
   const [highlightedGameId, setHighlightedGameId] = useState<string | null>(
@@ -270,19 +287,9 @@ export function App() {
   }, [anyModalOpen]);
 
   const handleToggleFilter = (tag: FilterTag) => {
-    setActiveFilters((prev) => {
-      if (prev.includes(tag)) {
-        return prev.filter((item) => item !== tag);
-      }
-      // Speed and Strategy are mutually exclusive for intuitive filtering
-      const next =
-        tag === 'speed'
-          ? prev.filter((item) => item !== 'strategy')
-          : tag === 'strategy'
-          ? prev.filter((item) => item !== 'speed')
-          : prev;
-      return [...next, tag];
-    });
+    setActiveFilters((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
   };
 
   // Filtered & favorite-pinned game list
@@ -302,10 +309,7 @@ export function App() {
       if (activeFilters.includes('short') && !g.isShort) {
         return false;
       }
-      if (activeFilters.includes('speed') && g.category !== 'speed') {
-        return false;
-      }
-      if (activeFilters.includes('strategy') && g.category !== 'strategy') {
+      if (categoryFilter && g.category !== categoryFilter) {
         return false;
       }
 
@@ -317,7 +321,7 @@ export function App() {
       const bFav = favorites.includes(b.id) ? 1 : 0;
       return bFav - aFav;
     });
-  }, [games, favorites, playerCount, activeFilters]);
+  }, [games, favorites, playerCount, activeFilters, categoryFilter]);
 
   const expandedGame = useMemo(
     () =>
@@ -529,6 +533,8 @@ export function App() {
           onPlayerCountChange={setPlayerCount}
           activeFilters={activeFilters}
           onToggleFilter={handleToggleFilter}
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={setCategoryFilter}
           filteredCount={visibleGames.length}
           isRolling={isRolling}
           onSurpriseMe={handleSurpriseMe}
@@ -545,6 +551,7 @@ export function App() {
                 onClick={() => {
                   setPlayerCount(0);
                   setActiveFilters([]);
+                  setCategoryFilter('');
                 }}
               >
                 {t.showAll}
@@ -797,6 +804,7 @@ export function App() {
             setSettingsOpen(false);
             setPlayerCount(0);
             setActiveFilters([]);
+            setCategoryFilter('');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             window.setTimeout(() => setShowTour(true), 220);
           }}
